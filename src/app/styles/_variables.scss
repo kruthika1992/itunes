@@ -1,0 +1,110 @@
+$primary-color: #6366f1;
+$primary-hover: #4f46e5;
+$text-primary: #1e293b;
+$text-secondary: #475569;
+$text-tertiary: #64748b;
+$text-placeholder: #94a3b8;
+$border-color: rgba(226, 232, 240, 0.8);
+
+$glass-background: rgba(255, 255, 255, 0.95);
+$glass-backdrop: blur(12px) saturate(180%);
+
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.15), 0 8px 16px -4px rgba(99, 102, 241, 0.2);
+$shadow-primary: 0 2px 4px 0 rgba(99, 102, 241, 0.3);
+
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+
+$transition-fast: all 0.2s ease;
+$transition-medium: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+$focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.1);
+
+$rainbow-gradient: linear-gradient(135deg, rgba(255, 107, 107, 0.5), rgba(255, 217, 61, 0.5), rgba(107, 207, 127, 0.5));
+$rainbow-gradient-subtle: linear-gradient(135deg, rgba(255, 107, 107, 0.2) 0%, rgba(255, 217, 61, 0.2) 50%, rgba(107, 207, 127, 0.2) 100%);
+
+@mixin glass-effect {
+  background: $glass-background;
+  backdrop-filter: $glass-backdrop;
+  border: 1px solid $border-color;
+  box-shadow: $shadow-md;
+}
+
+@mixin rainbow-border {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 18px;
+    padding: 2px;
+    background: $rainbow-gradient;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.7;
+  }
+}
+
+@mixin button-primary {
+  padding: 12px 28px;
+  border-radius: $radius-sm;
+  border: none;
+  background: $primary-color;
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: $transition-fast;
+  box-shadow: $shadow-primary;
+
+  &:hover {
+    background: $primary-hover;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@mixin button-secondary {
+  padding: 12px 28px;
+  border-radius: $radius-sm;
+  border: 1px solid $border-color;
+  background: white;
+  color: $text-secondary;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: $transition-fast;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    background: $primary-color;
+    color: white;
+    border-color: $primary-color;
+    transform: translateY(-2px);
+    box-shadow: $shadow-primary;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}

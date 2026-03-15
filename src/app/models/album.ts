@@ -6,3 +6,9 @@ export interface Album {
   releaseDate: string;
   trackCount: number;
 }
+
+export interface Track {
+  trackName: string;
+  trackTimeMillis?: number;
+  previewUrl?: string;
+}

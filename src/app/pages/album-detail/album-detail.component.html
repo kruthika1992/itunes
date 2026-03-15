@@ -1,24 +1,52 @@
-<div *ngIf="album" class="album-detail-container">
-  <div class="album-header">
-    <img [src]="album.artworkUrl100" alt="{{ album.collectionName }}">
-    <div class="album-info">
-      <h1>{{ album.collectionName }}</h1>
-      <h3>{{ album.artistName }}</h3>
-      <p>Release: {{ album.releaseDate | date:'mediumDate' }}</p>
-      <p>Tracks: {{ tracks.length }}</p>
+@if (album) {
+  <div class="album-detail-container">
+    <button class="back-button" routerLink="/">← Back to Albums</button>
+    
+    <div class="album-header">
+      <img [src]="album.artworkUrl100" [alt]="album.collectionName">
+      <div class="album-info">
+        <h1>{{ album.collectionName }}</h1>
+        <h3>{{ album.artistName }}</h3>
+        <p>{{ album.releaseDate | date:'mediumDate' }}</p>
+        <p>{{ tracks.length }} {{ tracks.length === 1 ? 'Track' : 'Tracks' }}</p>
+      </div>
+    </div>
+
+    <h4>Track List</h4>
+    <ol class="track-list">
+      @for (track of tracks; track track.trackName) {
+        <li>
+          <span>{{ track.trackName }}</span>
+          @if (track.trackTimeMillis) {
+            <span>
+              {{ (track.trackTimeMillis / 1000 / 60) | number:'1.0-0' }}:{{ (track.trackTimeMillis / 1000 % 60) | number:'2.0-0' }}
+              <span class="preview-label">(30s preview)</span>
+            </span>
+          }
+          @if (track.previewUrl) {
+            <button (click)="playPreview(track)" class="play-button">
+              @if (currentPreview !== track.previewUrl) {
+                <svg class="icon play-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              }
+              @if (currentPreview === track.previewUrl) {
+                <svg class="icon pause-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                </svg>
+              }
+            </button>
+          }
+        </li>
+      }
+    </ol>
+  </div>
+}
+
+@if (!album) {
+  <div class="loading-container">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
     </div>
   </div>
-
-  <h4>Track List</h4>
-  <ol class="track-list">
-    <li *ngFor="let track of tracks">
-      <span>{{ track.trackName }}</span>
-      <span *ngIf="track.trackTimeMillis">
-        ({{ (track.trackTimeMillis / 1000 / 60) | number:'1.0-0' }} min)
-      </span>
-      <button *ngIf="track.previewUrl" (click)="playPreview(track)">
-        {{ currentPreview === track.previewUrl ? 'Pause Preview' : 'Play Preview' }}
-      </button>
-    </li>
-  </ol>
-</div>
+}

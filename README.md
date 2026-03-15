@@ -1,59 +1,85 @@
-# ItunesMicrosite
+# iTunes Album Explorer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.
+Browse and explore music albums from iTunes. Search for artists, preview tracks, and view album details.
 
-## Development server
+Built with Angular 20. Tested on Chrome 146 (works on Firefox, Safari, and Edge too).
 
-To start a local development server, run:
+## Features
 
-```bash
-ng serve
+- Search albums by artist or album name
+- Sort by name or release date
+- Grid layout on desktop, list view on mobile
+- Infinite scrolling (25 albums at a time)
+- Album details with full track listing
+- 30-second track previews
+- Server-side rendering for deep links
+- Mobile-first responsive design
+
+## Getting Started
+
+### Quick Start
+
+````bash
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200
 
-## Code scaffolding
+Deep links won't work in this mode - use SSR for that.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### With SSR
 
-```bash
-ng generate component component-name
+````bash
+npm run build
+npm run serve:ssr:itunes-microsite
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open http://localhost:4000
 
-```bash
-ng generate --help
+## Tech Stack
+
+- Angular 20 (standalone components)
+- TypeScript
+- RxJS
+- SCSS (mobile-first)
+- Jasmine/Karma
+- Angular SSR
+- Express
+- iTunes API
+
+## Testing
+
+````bash
+npm test
 ```
+
+32 tests pass.
 
 ## Building
 
-To build the project run:
-
-```bash
+````bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+Production:
+````bash
+ng build --configuration production
 ```
 
-## Running end-to-end tests
+## Development
 
-For end-to-end (e2e) testing, run:
+- npm start - Dev server (4200)
+- npm test - Run tests
+- ng test - Watch mode
+- npm run build - Build with SSR
+- npm run serve:ssr:itunes-microsite - SSR server (4000)
 
-```bash
-ng e2e
-```
+## API
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+iTunes Search: https://itunes.apple.com/search  
+No key needed, ~20 req/min
 
-## Additional Resources
+## License
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+MIT
