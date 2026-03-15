@@ -1,0 +1,24 @@
+<div *ngIf="album" class="album-detail-container">
+  <div class="album-header">
+    <img [src]="album.artworkUrl100" alt="{{ album.collectionName }}">
+    <div class="album-info">
+      <h1>{{ album.collectionName }}</h1>
+      <h3>{{ album.artistName }}</h3>
+      <p>Release: {{ album.releaseDate | date:'mediumDate' }}</p>
+      <p>Tracks: {{ tracks.length }}</p>
+    </div>
+  </div>
+
+  <h4>Track List</h4>
+  <ol class="track-list">
+    <li *ngFor="let track of tracks">
+      <span>{{ track.trackName }}</span>
+      <span *ngIf="track.trackTimeMillis">
+        ({{ (track.trackTimeMillis / 1000 / 60) | number:'1.0-0' }} min)
+      </span>
+      <button *ngIf="track.previewUrl" (click)="playPreview(track)">
+        {{ currentPreview === track.previewUrl ? 'Pause Preview' : 'Play Preview' }}
+      </button>
+    </li>
+  </ol>
+</div>
