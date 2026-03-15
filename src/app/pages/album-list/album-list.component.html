@@ -1,0 +1,25 @@
+<div class="toolbar">
+  <input type="text" [(ngModel)]="searchTerm" placeholder="Search artist or album" />
+  <button (click)="searchAlbums()">Search</button>
+
+  <select [(ngModel)]="sortOption" (change)="sortAlbums()">
+    <option value="name">Sort by Name</option>
+    <option value="date">Sort by Release Date</option>
+  </select>
+</div>
+
+<div *ngIf="loading" class="loading-spinner">
+  <div class="spinner"></div>
+</div>
+
+<div class="albums" *ngIf="!loading && visibleAlbums.length">
+  <div class="album-card" *ngFor="let album of visibleAlbums" [routerLink]="['/album', album.collectionId]">
+    <img [src]="album.artworkUrl100" alt="{{ album.collectionName }}">
+    <h3>{{ album.collectionName }}</h3>
+    <p>{{ album.artistName }}</p>
+  </div>
+</div>
+
+<div *ngIf="!loading && visibleAlbums.length === 0" class="no-results">
+  No albums found.
+</div>
