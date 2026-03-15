@@ -1,72 +1,46 @@
 import { Component, OnInit, HostListener } from '@angular/core';
+import { NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ItunesService } from '../../services/itunes.service';
-import { Album } from '../../models/album';
 
 @Component({
   selector: 'app-album-list',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [NgFor, NgIf, RouterLink, FormsModule],
   templateUrl: './album-list.component.html',
   styleUrls: ['./album-list.component.scss']
 })
 export class AlbumListComponent implements OnInit {
-  albums: Album[] = [];
-  visibleAlbums: Album[] = [];
-  itemsPerLoad = 25;
+  albums: any[] = [];
+  visibleAlbums: any[] = [];
+  itemsPerLoad = 20;
   sortOption = 'name';
   loading = false;
-  searchTerm = '';
+  searchTerm = 'Beatles';
 
   constructor(private itunes: ItunesService) {}
 
   ngOnInit() {
-    this.loadAlbums('music');
-  }
-
-  @HostListener('window:scroll')
-  onScroll() {
-    const scrollPosition = window.pageYOffset + window.innerHeight;
-    const pageHeight = document.documentElement.scrollHeight;
-    
-    if (scrollPosition >= pageHeight * 0.8 && !this.loading && this.hasMoreToLoad) {
-      this.loadMore();
-    }
+    this.searchAlbums();
   }
 
   searchAlbums() {
-    if (!this.searchTerm.trim()) {
-      this.loadAlbums('music');
-      return;
-    }
-    this.loadAlbums(this.searchTerm);
-  }
-
-  private loadAlbums(searchTerm: string) {
+    if (!this.searchTerm.trim()) return;
     this.loading = true;
     this.albums = [];
     this.visibleAlbums = [];
 
-    this.itunes.searchAlbums(searchTerm).subscribe(res => {
-      this.albums = res.results as Album[];
-      this.loadInitialBatch();
+    this.itunes.searchAlbums(this.searchTerm).subscribe(res => {
+      this.albums = res.results;
+      this.visibleAlbums = this.albums.slice(0, this.itemsPerLoad);
       this.loading = false;
     });
   }
 
-  private loadInitialBatch() {
-    this.visibleAlbums = this.albums.slice(0, this.itemsPerLoad);
-  }
-
-  get hasMoreToLoad(): boolean {
-    return this.visibleAlbums.length < this.albums.length;
-  }
-
   loadMore() {
-    const currentLength = this.visibleAlbums.length;
-    const nextBatch = this.albums.slice(currentLength, currentLength + this.itemsPerLoad);
-    this.visibleAlbums = [...this.visibleAlbums, ...nextBatch];
+    const next = this.visibleAlbums.length + this.itemsPerLoad;
+    this.visibleAlbums = this.albums.slice(0, next);
   }
 
   sortAlbums() {
@@ -75,6 +49,13 @@ export class AlbumListComponent implements OnInit {
     } else if (this.sortOption === 'date') {
       this.albums.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
     }
-    this.loadInitialBatch();
+    this.visibleAlbums = this.albums.slice(0, this.visibleAlbums.length);
+  }
+
+  @HostListener('window:scroll')
+  onScroll() {
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight) {
+      this.loadMore();
+    }
   }
 }

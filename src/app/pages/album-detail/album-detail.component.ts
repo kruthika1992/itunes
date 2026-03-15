@@ -1,44 +1,36 @@
-import { Component, OnInit, PLATFORM_ID, inject, afterNextRender } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { ItunesService } from '../../services/itunes.service';
-import { Album, Track } from '../../models/album';
+import { NgIf, NgFor, DatePipe, DecimalPipe } from '@angular/common';
 
 @Component({
   selector: 'app-album-detail',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [NgIf, NgFor, DatePipe, DecimalPipe],
   templateUrl: './album-detail.component.html',
   styleUrls: ['./album-detail.component.scss']
 })
 export class AlbumDetailComponent implements OnInit {
 
-  album: Album | null = null;
-  tracks: Track[] = [];
-  audio: HTMLAudioElement | null = null;
+  album: any;
+  tracks: any[] = [];
+  audio = new Audio();
   currentPreview: string | null = null;
-  
-  private platformId = inject(PLATFORM_ID);
 
-  constructor(private route: ActivatedRoute, private itunes: ItunesService) {
-    afterNextRender(() => {
-      this.audio = new Audio();
-    });
-  }
+  constructor(private route: ActivatedRoute, private itunes: ItunesService) {}
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.itunes.getAlbumTracks(id).subscribe(res => {
-      const results = res.results;
-      this.album = results[0] as Album;
-      this.tracks = results.slice(1) as Track[];
+      this.album = res.results[0];
+      this.tracks = res.results.slice(1);
     });
   }
 
-  playPreview(track: Track) {
-    if (!track.previewUrl || !this.audio) return;
+  playPreview(track: any) {
+    if (!track.previewUrl) return;
     if (this.currentPreview === track.previewUrl) {
+      // Pause if same track
       this.audio.pause();
       this.currentPreview = null;
     } else {
