@@ -1,28 +1,74 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { ItunesService } from '../../services/itunes.service';
 import { Album } from '../../models/album';
+import { CustomDropdownComponent, DropdownOption } from './custom-dropdown/custom-dropdown.component';
 
 @Component({
   selector: 'app-album-list',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, CustomDropdownComponent],
   templateUrl: './album-list.component.html',
   styleUrls: ['./album-list.component.scss']
 })
-export class AlbumListComponent implements OnInit {
+export class AlbumListComponent implements OnInit, OnDestroy {
   albums: Album[] = [];
   visibleAlbums: Album[] = [];
   itemsPerLoad = 25;
   sortOption = 'name';
   loading = false;
   searchTerm = '';
+  private readonly DEFAULT_SEARCH_TERM = 'music';
+  
+  sortOptions: DropdownOption[] = [
+    { value: 'name', label: 'Sort by Name' },
+    { value: 'date', label: 'Sort by Date' }
+  ];
+  
+  private searchTermSubject = new Subject<string>();
+  private searchSubscription?: Subscription;
 
-  constructor(private itunes: ItunesService) {}
+  constructor(
+    private itunes: ItunesService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   ngOnInit() {
-    this.loadAlbums('music');
+    if (isPlatformBrowser(this.platformId)) {
+      this.setupLiveSearch();
+      this.searchTermSubject.next(this.DEFAULT_SEARCH_TERM);
+    }
+  }
+
+  ngOnDestroy() {
+    this.searchSubscription?.unsubscribe();
+  }
+
+  private setupLiveSearch() {
+    this.searchSubscription = this.searchTermSubject.pipe(
+      debounceTime(100),
+      distinctUntilChanged(),
+      switchMap(term => {
+        const searchValue = term.trim() || this.DEFAULT_SEARCH_TERM;
+        this.loading = true;
+        this.albums = [];
+        this.visibleAlbums = [];
+        return this.itunes.searchAlbums(searchValue);
+      })
+    ).subscribe(res => {
+      this.albums = res.results as Album[];
+      this.sortAlbums();
+      this.loading = false;
+    });
+  }
+
+  onSearchInput(value: string) {
+    this.searchTerm = value;
+    this.searchTermSubject.next(value);
   }
 
   @HostListener('window:scroll')
@@ -36,23 +82,12 @@ export class AlbumListComponent implements OnInit {
   }
 
   searchAlbums() {
-    if (!this.searchTerm.trim()) {
-      this.loadAlbums('music');
-      return;
-    }
-    this.loadAlbums(this.searchTerm);
+    this.searchTermSubject.next(this.searchTerm);
   }
 
-  private loadAlbums(searchTerm: string) {
-    this.loading = true;
-    this.albums = [];
-    this.visibleAlbums = [];
-
-    this.itunes.searchAlbums(searchTerm).subscribe(res => {
-      this.albums = res.results as Album[];
-      this.loadInitialBatch();
-      this.loading = false;
-    });
+  onSortChange(value: string) {
+    this.sortOption = value;
+    this.sortAlbums();
   }
 
   private loadInitialBatch() {
@@ -70,10 +105,14 @@ export class AlbumListComponent implements OnInit {
   }
 
   sortAlbums() {
-    if (this.sortOption === 'name') {
-      this.albums.sort((a, b) => a.collectionName.localeCompare(b.collectionName));
-    } else if (this.sortOption === 'date') {
-      this.albums.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+    const sortFunctions = {
+      name: (a: Album, b: Album) => a.collectionName.localeCompare(b.collectionName),
+      date: (a: Album, b: Album) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
+    };
+    
+    const sortFn = sortFunctions[this.sortOption as keyof typeof sortFunctions];
+    if (sortFn) {
+      this.albums.sort(sortFn);
     }
     this.loadInitialBatch();
   }

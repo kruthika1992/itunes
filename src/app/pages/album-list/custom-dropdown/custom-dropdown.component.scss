@@ -1,0 +1,122 @@
+@use '../../../styles/variables' as *;
+
+.custom-dropdown {
+  position: relative;
+  width: 100%;
+
+  .dropdown-trigger {
+    width: 100%;
+    padding: 12px 16px;
+    padding-right: 36px;
+    border-radius: $radius-sm;
+    border: 1px solid $border-color;
+    background: white;
+    color: $text-secondary;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: $transition-fast;
+    box-shadow: $shadow-sm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    box-sizing: border-box;
+
+    &:hover {
+      border-color: $primary-color;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: $focus-ring;
+    }
+
+    &.open {
+      border-color: $primary-color;
+    }
+
+    .selected-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dropdown-icon {
+      width: 12px;
+      height: 12px;
+      color: #475569;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      margin-left: 8px;
+
+      &.rotated {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    background: white;
+    border: 1px solid $border-color;
+    border-radius: $radius-sm;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    z-index: $z-dropdown;
+    overflow: hidden;
+    animation: dropdownSlide 0.2s ease-out;
+
+    @keyframes dropdownSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dropdown-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: $text-primary;
+
+      &:hover {
+        background: $primary-bg-hover;
+        color: $primary-color;
+      }
+
+      &.selected {
+        background: $primary-bg-selected;
+        color: $primary-color;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+@media (min-width: 769px) {
+  .custom-dropdown {
+    .dropdown-trigger {
+      padding: 12px 20px;
+      padding-right: 40px;
+    }
+
+    .dropdown-menu {
+      width: auto;
+      max-width: none;
+      min-width: 200px;
+    }
+  }
+}

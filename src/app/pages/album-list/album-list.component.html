@@ -2,15 +2,16 @@
   <div class="search-container">
     <input 
       type="text" 
-      [(ngModel)]="searchTerm" 
+      [ngModel]="searchTerm" 
+      (ngModelChange)="onSearchInput($event)"
       placeholder="Search for artists or albums..." 
-      (keyup.enter)="searchAlbums()"
     />
     <button (click)="searchAlbums()">Search</button>
-    <select [(ngModel)]="sortOption" (change)="sortAlbums()" class="sort-dropdown">
-      <option value="name">Sort by Name</option>
-      <option value="date">Sort by Date</option>
-    </select>
+    <app-custom-dropdown
+      [options]="sortOptions"
+      [selectedValue]="sortOption"
+      (selectionChange)="onSortChange($event)"
+    ></app-custom-dropdown>
   </div>
 </div>
 

@@ -26,6 +26,22 @@ $focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.1);
 $rainbow-gradient: linear-gradient(135deg, rgba(255, 107, 107, 0.5), rgba(255, 217, 61, 0.5), rgba(107, 207, 127, 0.5));
 $rainbow-gradient-subtle: linear-gradient(135deg, rgba(255, 107, 107, 0.2) 0%, rgba(255, 217, 61, 0.2) 50%, rgba(107, 207, 127, 0.2) 100%);
 
+// Z-index layers
+$z-dropdown: 9999;
+$z-header: 1000;
+$z-toolbar: 100;
+$z-search-container: 10;
+$z-card-content: 2;
+$z-base: 1;
+$z-background: 0;
+
+// Primary color with opacity variations
+$primary-bg-hover: rgba(99, 102, 241, 0.1);
+$primary-bg-selected: rgba(99, 102, 241, 0.15);
+$primary-border-hover: rgba(99, 102, 241, 0.4);
+$primary-border-light: rgba(99, 102, 241, 0.2);
+$primary-border-medium: rgba(99, 102, 241, 0.3);
+
 @mixin glass-effect {
   background: $glass-background;
   backdrop-filter: $glass-backdrop;

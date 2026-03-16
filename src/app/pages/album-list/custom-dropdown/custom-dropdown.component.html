@@ -1,0 +1,27 @@
+<div class="custom-dropdown">
+  <button 
+    type="button" 
+    class="dropdown-trigger" 
+    (click)="toggleDropdown()"
+    [class.open]="isOpen"
+  >
+    <span class="selected-text">{{ selectedLabel }}</span>
+    <svg class="dropdown-icon" [class.rotated]="isOpen" viewBox="0 0 12 12">
+      <path fill="currentColor" d="M6 9L1 4h10z"/>
+    </svg>
+  </button>
+  
+  @if (isOpen) {
+    <div class="dropdown-menu">
+      @for (option of options; track option.value) {
+        <div 
+          class="dropdown-item" 
+          [class.selected]="option.value === selectedValue"
+          (click)="selectOption(option.value)"
+        >
+          {{ option.label }}
+        </div>
+      }
+    </div>
+  }
+</div>
